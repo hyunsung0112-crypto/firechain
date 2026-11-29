@@ -8,6 +8,7 @@
 | `raw/dem/` | Copernicus DEM GLO-30 1° 타일 (바다만 있는 타일은 없음) | `s3://copernicus-dem-30m` | `scripts/fetch_static.py dem` |
 | `raw/worldcover/` | ESA WorldCover 2021 10m 토지피복 3° 타일 6개 (연료 유형 대용) | `s3://esa-worldcover` | `… worldcover` |
 | `raw/weather/` | ERA5 시간별 기상(기온, 습도, 이슬점, 10m 바람과 돌풍, 강수, 토양수분). 화재 지역 0.1° 격자 126개 지점, 2025-03-15~31 UTC | Open-Meteo archive API | `… weather` |
+| `raw/firms/` | NASA FIRMS 위성 화재 탐지점 (VIIRS SNPP·NOAA-20·NOAA-21, MODIS 표준처리) 한반도 2025-03-01~04-30. CSV, 시각은 UTC | FIRMS API (`.env`의 `FIRMS_MAP_KEY`) | `scripts/fetch_firms.py` |
 | `raw/sentinel2/{pre,post}/` | Sentinel-2 L2A B8A(nir08), B12(swir22), SCL. 산불 전 2025-03-14, 후 04-08/04-11. MGRS 52SDF·52SEF 타일. dNBR로 연소 경계를 만들 때 사용 | Earth Search STAC (AWS) | `… s2` |
 
 GK-2A 수집 범위 (UTC 기준, 의성 산불 발화는 2025-03-22 02시 무렵):

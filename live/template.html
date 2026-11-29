@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireChain 산불 상황관리</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 상황실 운영 콘솔 (교대 근무자가 하루 종일 띄워 두는 화면)
+   IDEA 재난 상황실 벽면 콘솔: 상태 표시줄, 사건 목록, 작전 지도, 기상·로그 패널
+   PICTURE 선택 산불의 500m 작전 지도 (연료·화선·예측·불확실성·화재점, 경위도 격자·축척·방위)
+   COLOUR 흑연 #0e1114 바탕 고정, 패널 #161b20, 경계선 #2a3138, 화선 #ff5a36, 예측 #ffb020, 위성 #33c3e0, 등급색 4단계
+   TYPE IBM Plex Sans KR (본문·제목) + IBM Plex Mono (좌표·시각 숫자)
+   LAYOUT 넓은 화면: 340px | 지도 | 330px 3열 콘솔, 1100px 미만: 지도 → 목록 → 정보 세로 */
+:root{color-scheme:dark;--bg:#0e1114;--pn:#161b20;--pn2:#1c2228;--ln:#2a3138;--ink:#e8edf1;--mut:#8d98a3;--fire:#ff5a36;--pred:#ffb020;--sat:#33c3e0;--l1:#4caf7a;--l2:#e6c229;--l3:#ff8a2a;--l4:#e5383b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px max(16px,2vw);background:#0a0c0f;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.sys{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.sys svg{flex:none}
+.sys small{font-weight:400;color:var(--mut);font-size:13px}
+.mode{font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid}
+.mode.live{color:#7ee0a1;border-color:#2f6b47;background:#12251a}.mode.replay{color:#ffd27a;border-color:#6b5420;background:#272010}
+.src{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:13px;color:var(--mut)}
+.src span{white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ok{background:#4caf7a}.warn{background:#e6c229}.off{background:#5a636c}
+.clock{font-size:15px;white-space:nowrap}
+.console{display:grid;grid-template-columns:420px minmax(0,1fr) 330px;gap:1px;background:var(--ln);min-height:calc(100% - 50px)}
+@media(max-width:1100px){.console{grid-template-columns:minmax(0,1fr)}.c-map{order:-1}}
+.col{background:var(--bg);display:flex;flex-direction:column;gap:1px}
+.pn{background:var(--pn);padding:12px 14px}
+.pn h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv div{background:var(--pn2);border-top:3px solid;padding:8px 8px 6px;border-radius:2px}
+.lv b{display:block;font-size:24px;line-height:1.1}.lv span{font-size:12px;color:var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-weight:500;color:var(--mut);text-align:left;padding:6px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl td{padding:7px 6px;border-bottom:1px solid #20262c;white-space:nowrap}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:#1f262d}
+.tbl tbody tr[aria-selected=true]{background:#2a2018;box-shadow:inset 3px 0 0 var(--fire)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:2px;color:#0e1114}
+.scroll{overflow:auto}
+.c-map{background:var(--pn);display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;border-bottom:1px solid var(--ln)}
+.bar h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+.bar .meta{color:var(--mut);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:3px;overflow:hidden}
+.seg button{min-height:32px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:500 13px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ln)}
+.seg button[aria-pressed=true]{background:#e8edf1;color:#0e1114}
+.seg button:focus-visible,.tog input:focus-visible{outline:2px solid var(--sat);outline-offset:1px}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer}
+.tog input{accent-color:var(--sat);width:16px;height:16px}
+.mapwrap{position:relative;flex:1;min-height:340px;background:#0b0e11}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;padding:7px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:12px;height:9px;margin-right:5px;vertical-align:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
+.log{list-style:none;margin:0;padding:0;font-size:13px;max-height:260px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:5px 0;border-bottom:1px solid #20262c}
+.log time{color:var(--mut)}
+.ov{position:relative;aspect-ratio:260/240}
+.ov canvas{position:absolute;inset:0;width:100%;height:100%}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.foot{background:var(--pn);padding:10px 14px;font-size:12px;color:var(--mut)}
+</style></head><body>
+<header>
+  <div class="sys"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z" fill="#ff5a36"/></svg>FireChain <small>산불 감지·확산 예측 시스템</small><span class="mode" id="mode"></span></div>
+  <div class="src" id="src"></div>
+  <div class="clock mono" id="clock"></div>
+</header>
+<div class="console">
+  <div class="col">
+    <section class="pn"><h2>시스템 산정 위험 등급 <span>24시간 예측 면적 5·30·100km²</span></h2><div class="lv" id="lv"></div></section>
+    <section class="pn scroll" style="flex:1"><h2>진행 중 산불 <span id="evc"></span></h2>
+      <table class="tbl"><thead><tr><th>번호</th><th>위치</th><th>최근 관측</th><th class="r">면적</th><th>등급</th></tr></thead><tbody id="evs"></tbody></table>
+      <div id="noev"></div>
+    </section>
+  </div>
+  <div class="c-map">
+    <div class="bar">
+      <div><h1 id="evtitle">작전 지도</h1><div class="meta mono" id="evmeta"></div></div>
+      <div class="seg" id="hz" aria-label="예측 시점"></div>
+      <div class="seg" id="lvs" aria-label="불확실성 수준"></div>
+      <label class="tog"><input type="checkbox" id="tPred" checked>예측</label>
+      <label class="tog"><input type="checkbox" id="tOut" checked>불확실성</label>
+      <label class="tog"><input type="checkbox" id="tPts" checked>화재점</label>
+    </div>
+    <div class="mapwrap" id="mw"><canvas id="map" aria-label="선택한 산불 작전 지도"></canvas></div>
+    <div class="status"><div class="legend"><span><i style="background:var(--fire)"></i>연소 지역(관측)</span><span><i style="background:var(--pred)"></i>예측 확산</span><span><i style="border:1px dashed #ffb020"></i>불확실성 경계</span><span><i style="background:#fff"></i>위성 화재점</span><span><i style="background:#2c4a33"></i>산림</span></div><span class="mono" id="cursor" style="margin-left:auto">지도 위에 마우스를 올리면 좌표와 연소 확률이 표시됩니다</span></div>
+  </div>
+  <div class="col">
+    <section class="pn"><h2>전국 현황 <span class="mono" id="ovc"></span></h2><div class="ov"><canvas id="ov" aria-label="한반도 화재점 개요"></canvas></div>
+      <div class="legend" style="font-size:12px;color:var(--mut);margin-top:6px"><span><i style="background:var(--fire)"></i>화재점</span><span><i style="background:#5a636c"></i>상시 열원</span><span><i style="background:var(--sat)"></i>조기감지 후보</span></div></section>
+    <section class="pn"><h2>선택 산불 기상·예측</h2><dl class="kv mono" id="info"></dl><table class="tbl" id="areas" style="margin-top:10px"></table></section>
+    <section class="pn" id="wpn" hidden><h2>기상청 건조·강풍 특보 <span class="mono" id="wtime"></span></h2><div id="wtxt" style="font-size:12.5px;color:var(--mut);max-height:140px;overflow:auto"></div></section>
+    <section class="pn"><h2>천리안 조기감지 후보 <span>FIRMS 미탐지</span></h2><div class="scroll" style="max-height:180px"><table class="tbl" id="cand"></table></div></section>
+    <section class="pn"><h2>이벤트 로그</h2><ul class="log" id="log"></ul></section>
+  </div>
+</div>
+<div class="foot">연구용 시스템입니다. 위험 등급은 이 시스템이 예측 면적으로 산정한 참고값이며 공식 산불위기경보가 아닙니다. 실제 대피·진화 판단은 관계기관 공식 정보를 따르세요. 자료: NASA FIRMS, 천리안 2A호(NOAA·기상청 공개자료), Open-Meteo, ESA WorldCover, Copernicus DEM. 갱신: <span class="mono">python scripts/live.py</span></div>
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=["0.8","0.9","0.95"],LVN=['관심','주의','경계','심각'],LVC=['--l1','--l2','--l3','--l4'];
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let st={e:0,h:1,lv:1,pred:true,out:true,pts:true};
+const kst=(t,full)=>{const d=new Date(new Date(t+'Z').getTime()+9*3600e3),p=n=>String(n).padStart(2,'0');return (full?`${d.getUTCFullYear()}-`:'')+`${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
+const ago=t=>{const m=Math.round((new Date(D.now+'Z')-new Date(t+'Z'))/6e4);return m<60?`${m}분 전`:`${Math.floor(m/60)}시간 ${m%60}분 전`};
+async function unpack(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+function edge(m,W,H,x,y){const i=y*W+x;return m[i]&&(x==0||y==0||x==W-1||y==H-1||!m[i-1]||!m[i+1]||!m[i-W]||!m[i+W])}
+function fit(cv){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h]}
+function level(a){return a>=100?3:a>=30?2:a>=5?1:0}
+function predArea(e,i,thrLevel){const N=e.W*e.H,q=e.prob.subarray(i*N,(i+1)*N);let a=0,o=0;const t=D.thr[LV[thrLevel]][i]*255;for(let k=0;k<N;k++){if(e.cur[k]||q[k]>=128)a++;if(e.cur[k]||q[k]>=t)o++}return[a*.25,o*.25]}
+
+function header(){
+  $('mode').textContent=D.replay?'재현 모드':'실시간';$('mode').className='mode '+(D.replay?'replay':'live');
+  const lastF=D.events.length?D.events.map(e=>e.last).sort().pop():null;
+  $('src').innerHTML=[[`NASA FIRMS`,'ok',lastF?`최근 관측 ${ago(lastF)}`:'수신, 산불 없음'],['천리안 2A호',D.gk2a_time?'ok':(D.with_gk2a?'warn':'off'),D.gk2a_time?`${kst(D.gk2a_time)} 영상`:(D.with_gk2a?'영상 부족':'꺼짐')],['기상',D.events.length?'ok':'off',D.replay?'ERA5 재분석':'Open-Meteo 예보'],['기상특보',D.kma_warn?'ok':'off',D.kma_warn?(Object.keys(D.kma_warn).filter(k=>k!=='time').join('·')||'건조·강풍 없음'):(D.replay?'재현 모드 제외':'미조회')]].map(([n,c,t])=>`<span><i class="dot ${c}"></i>${esc(n)} · ${esc(t)}</span>`).join('');
+  const tick=()=>{const base=D.replay?new Date(D.now+'Z'):new Date();$('clock').textContent=(D.replay?'기준 ':'')+kst(base.toISOString().slice(0,16),true)+' KST'};tick();if(!D.replay)setInterval(tick,30000);
+}
+function levels(){
+  const cnt=[0,0,0,0],i24=D.horizons.indexOf(24);D.events.forEach(e=>{e.a24=predArea(e,i24,st.lv)[0];e.lvl=level(e.a24);cnt[e.lvl]++});
+  $('lv').innerHTML=LVN.map((n,i)=>`<div style="border-color:var(${LVC[i]})"><b class="mono">${cnt[i]}</b><span>${n}</span></div>`).join('');
+}
+function list(){
+  $('evc').textContent=`${D.events.length}건`;
+  $('evs').innerHTML=D.events.map((e,i)=>`<tr data-i="${i}" aria-selected="${i==st.e}" tabindex="0"><td class="mono">F-${String(i+1).padStart(2,'0')}</td><td class="mono">${e.lat.toFixed(2)}N ${e.lon.toFixed(2)}E</td><td class="mono">${esc(kst(e.last))}</td><td class="r mono">${e.area.toFixed(1)}km²</td><td><span class="badge" style="background:var(${LVC[e.lvl]})">${LVN[e.lvl]}</span></td></tr>`).join('');
+  $('noev').innerHTML=D.events.length?'':'<p class="empty">최근 36시간 동안 상시 열원을 제외한 산불 화재점 묶음이 없습니다.</p>';
+  $('evs').onclick=ev=>{const r=ev.target.closest('tr');if(!r)return;select(+r.dataset.i)};
+  $('evs').onkeydown=ev=>{if(ev.key==='Enter'){const r=ev.target.closest('tr');if(r)select(+r.dataset.i)}};
+}
+function select(i){st.e=i;list();info();drawMap();drawOv();logs()}
+
+let geo=null;
+function drawMap(){
+  const cv=$('map'),[g,cw,ch]=fit(cv),e=D.events[st.e];g.fillStyle='#0b0e11';g.fillRect(0,0,cw,ch);
+  if(!e){g.fillStyle='#8d98a3';g.font='15px "IBM Plex Sans KR"';g.textAlign='center';g.fillText('표시할 산불이 없습니다',cw/2,ch/2);geo=null;return}
+  const W=e.W,H=e.H,N=W*H,h=st.h,thr=D.thr[LV[st.lv]][h]*255,p=e.prob.subarray(h*N,(h+1)*N);
+  const s=Math.min((cw-60)/W,(ch-40)/H),mw=W*s,mh=H*s,ox=(cw-mw)/2+14,oy=(ch-mh)/2;
+  const outer=new Uint8Array(N);for(let k=0;k<N;k++)outer[k]=e.cur[k]||p[k]>=thr?1:0;
+  const img=new ImageData(W,H),d=img.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x,fo=e.forest[k]/255,nb=e.nonburn[k]/255;
+    let c=[22+8*nb+6*(1-fo),27+46*fo+8*nb,24+14*fo+6*nb];
+    if(st.pred&&p[k]>=128&&!e.cur[k])c=c.map((v,j)=>v*.3+[255,176,32][j]*.7*(.55+.45*p[k]/255));
+    if(e.cur[k])c=[255,90,54];
+    if(st.out&&edge(outer,W,H,x,y)&&!e.cur[k]&&(x+y)%2==0)c=[255,200,90];
+    d.set([c[0],c[1],c[2],255],k*4)}
+  const off=document.createElement('canvas');off.width=W;off.height=H;off.getContext('2d').putImageData(img,0,0);
+  g.imageSmoothingEnabled=false;g.drawImage(off,ox,oy,mw,mh);g.strokeStyle='#2a3138';g.strokeRect(ox+.5,oy+.5,mw-1,mh-1);
+  const X=lo=>ox+(lo-e.lon0)/(e.lon1-e.lon0)*(mw-s)+s/2,Y=la=>oy+(e.lat0-la)/(e.lat0-e.lat1)*(mh-s)+s/2;
+  if(st.pts){g.fillStyle='#ffffff';for(const[la,lo]of e.pts)g.fillRect(X(lo)-1,Y(la)-1,2,2)}
+  g.font='11px "IBM Plex Mono",monospace';g.fillStyle='#8d98a3';g.strokeStyle='rgba(232,237,241,.12)';g.lineWidth=1;
+  const step=(e.lon1-e.lon0)>0.6?0.2:0.1;
+  for(let lo=Math.ceil(e.lon0/step)*step;lo<=e.lon1;lo+=step){const x=X(lo);g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+mh);g.stroke();g.textAlign='center';g.fillText(lo.toFixed(1)+'E',x,oy+mh+14)}
+  for(let la=Math.ceil(e.lat1/step)*step;la<=e.lat0;la+=step){const y=Y(la);g.beginPath();g.moveTo(ox,y);g.lineTo(ox+mw,y);g.stroke();g.textAlign='right';g.fillText(la.toFixed(1)+'N',ox-4,y+4)}
+  const km=s*2,sb=[1,2,5,10,20].find(v=>v*km>=60)||20;g.fillStyle='rgba(11,14,17,.8)';g.fillRect(ox+mw-sb*km-26,oy+mh-30,sb*km+18,22);
+  g.fillStyle='#e8edf1';g.fillRect(ox+mw-sb*km-16,oy+mh-14,sb*km,3);g.textAlign='center';g.font='11px "IBM Plex Mono",monospace';g.fillText(`${sb} km`,ox+mw-sb*km/2-16,oy+mh-18);
+  g.save();g.translate(ox+mw-22,oy+26);g.fillStyle='rgba(11,14,17,.8)';g.beginPath();g.arc(0,0,16,0,7);g.fill();g.fillStyle='#e8edf1';g.beginPath();g.moveTo(0,-11);g.lineTo(5,4);g.lineTo(0,1);g.lineTo(-5,4);g.fill();g.font='600 10px "IBM Plex Sans KR"';g.fillText('N',0,13);g.restore();
+  const[wy,wx]=e.wind,sp=Math.hypot(wy,wx)||1e-6,ax=ox+40,ay=oy+34,L=Math.min(26,6+sp*2.5);
+  g.fillStyle='rgba(11,14,17,.8)';g.fillRect(ox+8,oy+8,96,58);g.strokeStyle=g.fillStyle='#33c3e0';g.lineWidth=2;
+  g.beginPath();g.moveTo(ax-wx/sp*L/2,ay-wy/sp*L/2);g.lineTo(ax+wx/sp*L/2,ay+wy/sp*L/2);g.stroke();
+  const a=Math.atan2(wy,wx),hx=ax+wx/sp*L/2,hy=ay+wy/sp*L/2;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx-7*Math.cos(a-.5),hy-7*Math.sin(a-.5));g.lineTo(hx-7*Math.cos(a+.5),hy-7*Math.sin(a+.5));g.fill();
+  g.textAlign='left';g.font='11px "IBM Plex Mono",monospace';g.fillStyle='#e8edf1';g.fillText(`${Math.hypot(wy,wx).toFixed(1)} m/s`,ox+60,oy+38);g.fillStyle='#8d98a3';g.fillText('예보 바람',ox+14,oy+60);
+  geo={e,ox,oy,s,W,H,p};
+}
+$('mw').onmousemove=ev=>{if(!geo)return;const r=$('map').getBoundingClientRect(),x=Math.floor((ev.clientX-r.left-geo.ox)/geo.s),y=Math.floor((ev.clientY-r.top-geo.oy)/geo.s);
+  if(x<0||y<0||x>=geo.W||y>=geo.H){$('cursor').textContent='지도 밖';return}
+  const e=geo.e,k=y*geo.W+x,la=e.lat0-(e.lat0-e.lat1)*y/(geo.H-1),lo=e.lon0+(e.lon1-e.lon0)*x/(geo.W-1);
+  $('cursor').textContent=`${la.toFixed(4)}N ${lo.toFixed(4)}E · 산림 ${Math.round(e.forest[k]/2.55)}% · ${e.cur[k]?'현재 연소 중':`+${D.horizons[st.h]}h 연소 확률 ${Math.round(geo.p[k]/2.55)}%`}`};
+
+function drawOv(){
+  const cv=$('ov'),[g,cw,ch]=fit(cv),W=260,H=240,img=new ImageData(W,H);
+  for(let k=0;k<W*H;k++)img.data.set(D.land[k]?[38,46,52,255]:[14,17,20,255],k*4);
+  const off=document.createElement('canvas');off.width=W;off.height=H;off.getContext('2d').putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(off,0,0,cw,ch);
+  const X=lo=>(lo-124.5)/6.5*cw,Y=la=>(39-la)/6*ch;
+  g.strokeStyle='rgba(232,237,241,.08)';for(let lo=125;lo<131;lo++){g.beginPath();g.moveTo(X(lo),0);g.lineTo(X(lo),ch);g.stroke()}for(let la=34;la<39;la++){g.beginPath();g.moveTo(0,Y(la));g.lineTo(cw,Y(la));g.stroke()}
+  for(const[la,lo,ind]of D.hotspots){g.fillStyle=ind?'#5a636c':'#ff5a36';g.fillRect(X(lo)-1.5,Y(la)-1.5,3,3)}
+  g.fillStyle='#33c3e0';for(const c of D.candidates){const x=X(c.lon),y=Y(c.lat);g.beginPath();g.moveTo(x,y-5);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.fill()}
+  g.font='600 11px "IBM Plex Mono",monospace';
+  D.events.forEach((e,i)=>{const x=X(e.lon),y=Y(e.lat);g.strokeStyle=i==st.e?'#ff5a36':'#e8edf1';g.lineWidth=i==st.e?2.5:1;g.beginPath();g.arc(x,y,i==st.e?9:6,0,7);g.stroke();if(i==st.e||D.events.length<6){g.fillStyle='#e8edf1';g.fillText('F-'+String(i+1).padStart(2,'0'),x+10,y-6)}});
+  $('ovc').textContent=`화재점 ${D.hotspots.filter(h=>!h[2]).length} · 상시 ${D.hotspots.filter(h=>h[2]).length}`;
+}
+function info(){
+  const e=D.events[st.e];
+  if(!e){$('evtitle').textContent='작전 지도';$('evmeta').textContent='';$('info').innerHTML='';$('areas').innerHTML='';return}
+  $('evtitle').textContent=`F-${String(st.e+1).padStart(2,'0')} · ${e.lat.toFixed(2)}N ${e.lon.toFixed(2)}E`;
+  $('evmeta').textContent=`최초 탐지 ${kst(e.first)} · 최근 관측 ${kst(e.last)} (${ago(e.last)}) · 화재점 ${e.n}`;
+  $('info').innerHTML=[['풍속',`${Math.hypot(...e.wind).toFixed(1)} m/s`],['풍향(불어가는 쪽)',`${Math.round((Math.atan2(e.wind[1],-e.wind[0])*180/Math.PI+360)%360)}°`],['상대습도',`${Math.round(e.rh*100)} %`],['현재 연소 면적',`${e.area.toFixed(1)} km²`],['행정구역',e.place||'—'],['기상특보',(e.warnings&&e.warnings.length)?e.warnings.join(', '):'없음'],['낙뢰 24h·10km',e.lightning24!=null?`${e.lightning24}회`:'—'],['산불위험지수',e.risk?`최고 ${e.risk.max} · 평균 ${e.risk.mean} (${e.risk.grade})`:'—']].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('areas').innerHTML=`<thead><tr><th>예측</th><th class="r">연소 면적</th><th class="r">불확실성 ${LV[st.lv]*100}%</th></tr></thead><tbody>${D.horizons.map((hh,i)=>{const[a,o]=predArea(e,i,st.lv);return`<tr${i==st.h?' style="background:#1f262d"':''}><td class="mono">+${hh}h</td><td class="r mono">${a.toFixed(1)}</td><td class="r mono">${o.toFixed(1)}</td></tr>`}).join('')}</tbody>`;
+}
+function cands(){
+  $('cand').innerHTML=D.candidates.length?`<thead><tr><th>#</th><th>위치</th><th class="r">확률</th><th>낙뢰</th></tr></thead><tbody>${D.candidates.map((c,i)=>`<tr><td class="mono">C-${i+1}</td><td class="mono">${c.lat.toFixed(3)}N ${c.lon.toFixed(3)}E</td><td class="r mono">${(c.p*100).toFixed(0)}%</td><td>${c.ltg3h?'⚡ '+c.ltg3h+'회':'—'}</td></tr>`).join('')}</tbody>`:`<tbody><tr><td style="color:var(--mut)">${D.with_gk2a?(D.gk2a_time?'후보 없음':'영상 부족으로 이번 회차 생략'):'조기감지 꺼짐'}</td></tr></tbody>`;
+}
+function logs(){
+  const e=D.events[st.e],items=[];
+  if(e){const by={};for(const[,,t]of e.pts){const k=t.slice(0,15);by[k]=(by[k]||0)+1}Object.entries(by).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,14).forEach(([t,n])=>items.push([t+'0',`F-${String(st.e+1).padStart(2,'0')} 위성 화재점 ${n}개 수신`]));items.push([e.first,`F-${String(st.e+1).padStart(2,'0')} 최초 탐지`])}
+  if(D.gk2a_time)items.unshift([D.gk2a_time,`천리안 2A호 판독 완료 · 후보 ${D.candidates.length}개`]);
+  items.unshift([D.now,D.replay?'재현 실행':'시스템 갱신']);
+  $('log').innerHTML=items.map(([t,m])=>`<li><time class="mono">${esc(kst(t))}</time><span>${esc(m)}</span></li>`).join('');
+}
+function seg(id,labels,key,cb){$(id).innerHTML=labels.map((l,i)=>`<button type="button" aria-pressed="${i==st[key]}" data-i="${i}">${esc(l)}</button>`).join('');
+  $(id).onclick=ev=>{const b=ev.target.closest('button');if(!b)return;st[key]=+b.dataset.i;[...$(id).children].forEach((c,i)=>c.setAttribute('aria-pressed',i==st[key]));cb()}}
+async function boot(){
+  if(!D){document.body.innerHTML='<p class="empty">데이터 없음: python scripts/live.py 로 생성하세요.</p>';return}
+  D.land=await unpack(D.land);for(const e of D.events)for(const k of['forest','nonburn','cur','prob'])e[k]=await unpack(e[k]);
+  const all=()=>{levels();list();info();drawMap();drawOv()};
+  seg('hz',D.horizons.map(h=>`+${h}h`),'h',()=>{info();drawMap()});
+  seg('lvs',['80%','90%','95%'],'lv',all);
+  $('tPred').onchange=e=>{st.pred=e.target.checked;drawMap()};$('tOut').onchange=e=>{st.out=e.target.checked;drawMap()};$('tPts').onchange=e=>{st.pts=e.target.checked;drawMap()};
+  if(D.kma_warn){const w=D.kma_warn,ks=Object.keys(w).filter(k=>k!=='time');$('wpn').hidden=false;$('wtime').textContent=w.time?kst(`${w.time.slice(0,4)}-${w.time.slice(4,6)}-${w.time.slice(6,8)}T${w.time.slice(8,10)}:${w.time.slice(10,12)}`)+' 기준':'';
+    $('wtxt').innerHTML=ks.length?ks.map(k=>`<p style="margin:0 0 6px"><b style="color:${k.includes('경보')?'var(--l4)':'var(--l2)'}">${esc(k)}</b> ${esc(w[k])}</p>`).join(''):'현재 건조·강풍 특보 없음'}
+  header();cands();all();logs();
+  const ro=new ResizeObserver(()=>{drawMap();drawOv()});ro.observe($('mw'));
+}
+boot();
+}
+</script></body></html>

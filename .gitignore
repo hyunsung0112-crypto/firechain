@@ -3,8 +3,14 @@
 
 # 내려받은 원본 데이터 (수 GB, 각 출처 라이선스 — scripts/로 재현)
 data/raw/
+data/live/
+data/cache/
 *.part
 
 # 파이썬
 __pycache__/
 *.pyc
+live/FireChain_live.html
+outputs/*_log.txt
+outputs/v3tmp/
+outputs/gk2a_fire_selection_full.json

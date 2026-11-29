@@ -1,0 +1,62 @@
+{
+  "tau": 0.9700000000000001,
+  "n_train_patches": 336,
+  "train_hours": 23,
+  "val_hours": 5,
+  "uiseong_eval_hours": 28,
+  "uiseong_pos_pixels": 1227,
+  "uiseong_pixel": {
+    "convlstm": {
+      "auc": 0.9557552327802118,
+      "f1": [
+        0.4544179523141655,
+        486,
+        426,
+        741
+      ]
+    },
+    "contextual": {
+      "f1": [
+        0.2738537794299876,
+        221,
+        166,
+        1006
+      ]
+    },
+    "fixed_threshold": {
+      "f1": [
+        0.058734939759036146,
+        39,
+        62,
+        1188
+      ]
+    }
+  },
+  "latency_h_hourly": {
+    "contextual": 0.58,
+    "convlstm": 1.58,
+    "fixed_threshold": 1.58,
+    "FIRMS_MODIS_SP": 3.23,
+    "FIRMS_VIIRS": 1.53
+  },
+  "latency_h_10min": {
+    "contextual": 0.58,
+    "convlstm": 1.08,
+    "fixed_threshold": 1.08
+  },
+  "pre_ignition_false_alarm_frames": {
+    "convlstm": "1/2",
+    "contextual": "1/2",
+    "fixed_threshold": "0/2"
+  },
+  "uiseong_background_false_alarm_rate": {
+    "convlstm": 0.013986013986013986,
+    "contextual": 0.1048951048951049,
+    "fixed_threshold": 0.0
+  },
+  "fire_region": {
+    "lat": 36.363,
+    "lon": 128.688,
+    "radius_km": 15
+  }
+}

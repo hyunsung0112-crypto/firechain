@@ -90,9 +90,10 @@ def s2(root):
         with urllib.request.urlopen("https://earth-search.aws.element84.com/v1/search?" + q, timeout=120) as r:
             feats = json.loads(r.read())["features"]
         best = {}
-        cc = lambda f: f["properties"].get("eo:cloud_cover", 100.0)
+        # 구름 + 관측폭 밖(자료 없음) 비율이 가장 작은 장면
+        cc = lambda f: f["properties"].get("eo:cloud_cover", 100.0) + f["properties"].get("s2:nodata_pixel_percentage", 0.0)
         for f in feats:   # MGRS 타일별 구름 최소 장면
-            if cc(f) >= 20 or not all(b in f["assets"] for b in ("nir08", "swir22", "scl")):
+            if f["properties"].get("eo:cloud_cover", 100.0) >= 20 or not all(b in f["assets"] for b in ("nir08", "swir22", "scl")):
                 continue
             tile = f["properties"].get("grid:code", f["id"].split("_")[1])
             if tile not in best or cc(f) < cc(best[tile]):

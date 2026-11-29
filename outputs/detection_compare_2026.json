@@ -1,0 +1,1029 @@
+{
+ "window_h": 2,
+ "radius_km": {
+  "리": 5.0,
+  "읍면": 8.0,
+  "시군": 15.0
+ },
+ "tau": 0.9700000000000001,
+ "summary": {
+  "1ha 미만": {
+   "n": 29,
+   "kma_final": {
+    "rate": 0.034,
+    "detected": 1,
+    "median_latency_min": 14,
+    "pre_fire_alarm_rate": 0.0
+   },
+   "kma_single": {
+    "rate": 0.138,
+    "detected": 4,
+    "median_latency_min": 10,
+    "pre_fire_alarm_rate": 0.069
+   },
+   "convlstm": {
+    "rate": 0.0,
+    "detected": 0,
+    "median_latency_min": null,
+    "pre_fire_alarm_rate": 0.034
+   },
+   "viirs": {
+    "rate": 0.0,
+    "detected": 0,
+    "median_latency_min": null
+   }
+  },
+  "1ha 이상": {
+   "n": 37,
+   "kma_final": {
+    "rate": 0.135,
+    "detected": 5,
+    "median_latency_min": 22,
+    "pre_fire_alarm_rate": 0.0
+   },
+   "kma_single": {
+    "rate": 0.216,
+    "detected": 8,
+    "median_latency_min": 12,
+    "pre_fire_alarm_rate": 0.027
+   },
+   "convlstm": {
+    "rate": 0.108,
+    "detected": 4,
+    "median_latency_min": 80,
+    "pre_fire_alarm_rate": 0.027
+   },
+   "viirs": {
+    "rate": 0.108,
+    "detected": 4,
+    "median_latency_min": 49
+   }
+  },
+  "전체": {
+   "n": 66,
+   "kma_final": {
+    "rate": 0.091,
+    "detected": 6,
+    "median_latency_min": 22,
+    "pre_fire_alarm_rate": 0.0
+   },
+   "kma_single": {
+    "rate": 0.182,
+    "detected": 12,
+    "median_latency_min": 10,
+    "pre_fire_alarm_rate": 0.045
+   },
+   "convlstm": {
+    "rate": 0.061,
+    "detected": 4,
+    "median_latency_min": 80,
+    "pre_fire_alarm_rate": 0.03
+   },
+   "viirs": {
+    "rate": 0.061,
+    "detected": 4,
+    "median_latency_min": 49
+   }
+  },
+  "background_pixels_per_hour": {
+   "kma_final": 4.3,
+   "kma_single": 25.4,
+   "convlstm": 5.6
+  }
+ },
+ "fires": [
+  {
+   "addr": "경기 연천 전곡 양원",
+   "t0_utc": "2026-11-20T06:28:00",
+   "ha": 2.0,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 12.0,
+    "kma_final": 22.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 봉화 재산 갈산",
+   "t0_utc": "2026-11-13T00:27:00",
+   "ha": 2.5,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 부여 충화 가화",
+   "t0_utc": "2026-05-10T03:42:00",
+   "ha": 3.41,
+   "level": "읍면",
+   "first_min": {
+    "viirs": 53.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전북 무주 안성 공정",
+   "t0_utc": "2026-05-01T21:35:00",
+   "ha": 1.0,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 고령 성산 고탄",
+   "t0_utc": "2026-04-27T06:10:00",
+   "ha": 1.2,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 서천 비인 성북",
+   "t0_utc": "2026-04-26T16:21:00",
+   "ha": 2.42,
+   "level": "읍면",
+   "first_min": {
+    "viirs": 49.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 평창 방림 계촌",
+   "t0_utc": "2026-04-26T04:12:00",
+   "ha": 1.84,
+   "level": "시군",
+   "first_min": {
+    "convlstm": 48.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 인제 북 용대",
+   "t0_utc": "2026-04-24T05:03:00",
+   "ha": 1.69,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경기 화성 송산 고정",
+   "t0_utc": "2026-04-23T13:10:00",
+   "ha": 1.04,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 서산 대산 웅도",
+   "t0_utc": "2026-04-22T09:58:00",
+   "ha": 1.3,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "강원 평창 대관령 병내",
+   "t0_utc": "2026-04-17T07:42:00",
+   "ha": 1.17,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 8.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경기 양평 서종 문호",
+   "t0_utc": "2026-03-28T06:56:00",
+   "ha": 4.54,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 24.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "충북 제천 봉양 삼거",
+   "t0_utc": "2026-03-25T02:25:00",
+   "ha": 1.18,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경남 산청 단성 청계",
+   "t0_utc": "2026-03-14T03:32:00",
+   "ha": 1.5,
+   "level": "리",
+   "first_min": {
+    "viirs": 32.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경기 양평 서종 수능",
+   "t0_utc": "2026-02-27T06:34:00",
+   "ha": 2.68,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": true,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경남 밀양 삼랑진 검세",
+   "t0_utc": "2026-02-23T07:10:00",
+   "ha": 142.3,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 50.0,
+    "kma_final": 110.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "울산 울주 웅촌 대복",
+   "t0_utc": "2026-02-23T05:23:00",
+   "ha": 1.8,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충북 단양 대강 장림",
+   "t0_utc": "2026-02-22T16:59:00",
+   "ha": 6.72,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 영덕 축산 대곡",
+   "t0_utc": "2026-02-22T15:25:00",
+   "ha": 2.0,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경남 함양 마천 창원",
+   "t0_utc": "2026-02-21T12:14:00",
+   "ha": 180.0,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 46.0,
+    "kma_final": 106.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 3
+  },
+  {
+   "addr": "충남 예산 대술 송석",
+   "t0_utc": "2026-02-21T05:23:00",
+   "ha": 48.01,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 7.0,
+    "kma_final": 17.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 서산 대산 대죽",
+   "t0_utc": "2026-02-21T04:35:00",
+   "ha": 7.2,
+   "level": "읍면",
+   "first_min": {
+    "convlstm": 5.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": true
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경남 함양 휴천 남호",
+   "t0_utc": "2026-02-12T03:19:00",
+   "ha": 1.45,
+   "level": "읍면",
+   "first_min": {
+    "viirs": 8.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 양양 현북 장",
+   "t0_utc": "2026-02-12T01:18:00",
+   "ha": 2.21,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경남 양산 원동 용당",
+   "t0_utc": "2026-02-09T06:31:00",
+   "ha": 8.5,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 9.0,
+    "kma_final": 19.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 경주 문무대왕 입천",
+   "t0_utc": "2026-02-07T12:40:00",
+   "ha": 57.59,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 10.0,
+    "convlstm": 80.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 경주 양남 신대",
+   "t0_utc": "2026-02-07T12:31:00",
+   "ha": 5.91,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경남 남해 고현 대사",
+   "t0_utc": "2026-01-31T12:05:00",
+   "ha": 1.39,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 곡성 곡성 죽동",
+   "t0_utc": "2026-01-30T10:22:00",
+   "ha": 1.0,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 삼척 도계 점",
+   "t0_utc": "2026-01-30T04:36:00",
+   "ha": 1.66,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전북 남원 산내 백일",
+   "t0_utc": "2026-01-29T07:29:00",
+   "ha": 3.63,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 고흥 금산 어전",
+   "t0_utc": "2026-01-27T09:30:00",
+   "ha": 1.0,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 봉화 재산 현동",
+   "t0_utc": "2026-01-23T03:29:00",
+   "ha": 2.31,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 곡성 오산 선세",
+   "t0_utc": "2026-01-22T11:58:00",
+   "ha": 5.0,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경남 진주 집현 대암",
+   "t0_utc": "2026-01-22T04:21:00",
+   "ha": 1.0,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "부산 기장 기장 청강",
+   "t0_utc": "2026-01-21T11:18:00",
+   "ha": 15.3,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 광양 옥곡 묵백",
+   "t0_utc": "2026-01-21T06:08:00",
+   "ha": 49.0,
+   "level": "읍면",
+   "first_min": {
+    "convlstm": 112.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경북 의성 의성 비봉",
+   "t0_utc": "2026-01-10T06:15:00",
+   "ha": 81.0,
+   "level": "리",
+   "first_min": {
+    "kma_single": 15.0,
+    "kma_final": 25.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 홍천 내촌 자운",
+   "t0_utc": "2026-05-19T13:13:00",
+   "ha": 0.18,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "울산 울주 온양 내광",
+   "t0_utc": "2026-07-29T02:24:00",
+   "ha": 0.01,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경북 봉화 춘양 애당",
+   "t0_utc": "2026-04-25T08:45:00",
+   "ha": 0.16,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전남광주 강진 미량 영동",
+   "t0_utc": "2026-04-03T03:40:00",
+   "ha": 0.3,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경기 양평 용문 망능",
+   "t0_utc": "2026-11-25T18:48:00",
+   "ha": 0.0,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 울진 기성 방율",
+   "t0_utc": "2026-10-09T02:46:00",
+   "ha": 0.15,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "강원 횡성 청일 갑천",
+   "t0_utc": "2026-03-24T01:31:00",
+   "ha": 0.19,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "충북 진천 광혜원 회죽",
+   "t0_utc": "2026-03-17T03:24:00",
+   "ha": 0.24,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 홍성 은하 목현",
+   "t0_utc": "2026-03-29T04:41:00",
+   "ha": 0.6,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 0
+  },
+  {
+   "addr": "충북 충주 중앙탑 창동",
+   "t0_utc": "2026-03-27T06:48:00",
+   "ha": 0.15,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 22.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "울산 울주 온산 화산",
+   "t0_utc": "2026-01-25T21:31:00",
+   "ha": 0.2,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": true
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "강원 양구 방산 건솔",
+   "t0_utc": "2026-03-28T06:10:00",
+   "ha": 0.5,
+   "level": "리",
+   "first_min": {
+    "kma_single": 10.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 청양 정산 해남",
+   "t0_utc": "2026-02-25T07:02:00",
+   "ha": 0.06,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "강원 고성 토성 인흥",
+   "t0_utc": "2026-02-22T10:22:00",
+   "ha": 0.65,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 완도 신지 월양",
+   "t0_utc": "2026-01-27T04:15:00",
+   "ha": 0.5,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": true,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 서산 음암 신장",
+   "t0_utc": "2026-06-18T07:52:00",
+   "ha": 0.03,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경기 여주 가남 본두",
+   "t0_utc": "2026-04-24T07:58:00",
+   "ha": 0.09,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전남광주 순천 승주 남강",
+   "t0_utc": "2026-02-18T07:01:00",
+   "ha": 0.4,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 9.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "전남광주 순천 낙안 창녕",
+   "t0_utc": "2026-09-20T07:19:00",
+   "ha": 0.03,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "충북 진천 광혜원 회죽",
+   "t0_utc": "2026-03-26T12:02:00",
+   "ha": 0.04,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경남 의령 가례 괴진",
+   "t0_utc": "2026-03-28T05:03:00",
+   "ha": 0.5,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "울산 울주 두동 송계",
+   "t0_utc": "2026-02-09T06:14:00",
+   "ha": 0.1,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "경기 안성 죽산 칠장",
+   "t0_utc": "2026-01-08T02:33:00",
+   "ha": 0.08,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "강원 양양 서 논화",
+   "t0_utc": "2026-04-20T22:43:00",
+   "ha": 0.23,
+   "level": "리",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경기 부천 오정 여월",
+   "t0_utc": "2026-03-26T02:56:00",
+   "ha": 0.15,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전남광주 화순 동 복암",
+   "t0_utc": "2026-03-23T02:26:00",
+   "ha": 0.5,
+   "level": "읍면",
+   "first_min": {
+    "kma_single": 4.0,
+    "kma_final": 14.0
+   },
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 11
+  },
+  {
+   "addr": "충남 홍성 금마 월암",
+   "t0_utc": "2026-06-09T17:57:00",
+   "ha": 0.01,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "충북 단양 단성 북하",
+   "t0_utc": "2026-04-13T04:56:00",
+   "ha": 0.42,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "전남광주 순천 주암 운룡",
+   "t0_utc": "2026-05-02T02:41:00",
+   "ha": 0.2,
+   "level": "읍면",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": false,
+    "convlstm": false
+   },
+   "n_frames": 10
+  },
+  {
+   "addr": "경북 안동 녹전 신평",
+   "t0_utc": "2026-05-25T03:29:00",
+   "ha": 0.03,
+   "level": "시군",
+   "first_min": {},
+   "pre_fire_alarm": {
+    "kma_final": false,
+    "kma_single": true,
+    "convlstm": false
+   },
+   "n_frames": 11
+  }
+ ],
+ "note": "기상청 방식은 ATBD 재현(구름 판정 단순화, 나대지·도심 2차 검사 생략, 연속 확인은 10분/1시간 간격). VIIRS는 극궤도 통과 시각에만 관측."
+}
