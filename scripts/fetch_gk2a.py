@@ -33,6 +33,7 @@ class RangeFile(io.RawIOBase):
             self.size = int(r.headers["Content-Length"])
         self.nbytes = 0
 
+    def close(self): pass                      # h5py를 두 번 여닫으며 같은 캐시를 다시 쓰기 위해
     def readable(self): return True
     def seekable(self): return True
     def tell(self): return self.pos
@@ -56,6 +57,27 @@ class RangeFile(io.RawIOBase):
                     time.sleep(2 * (k + 1))
             self.nbytes += len(self.cache[i])
         return self.cache[i]
+
+    def prefetch(self, a, b):
+        """[a, b) 바이트를 한 번의 범위 요청으로 받아 블록 캐시에 채움 (h5py 잠금 밖에서 호출 → 스레드 병렬)."""
+        i0, i1 = a // self.block, (min(b, self.size) - 1) // self.block
+        todo = [i for i in range(i0, i1 + 1) if i not in self.cache]
+        if not todo:
+            return
+        lo, hi = todo[0] * self.block, min((todo[-1] + 1) * self.block, self.size) - 1
+        for k in range(4):
+            try:
+                req = urllib.request.Request(self.url, headers={"Range": f"bytes={lo}-{hi}"})
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    data = r.read()
+                break
+            except Exception:
+                if k == 3:
+                    raise
+                time.sleep(2 * (k + 1))
+        self.nbytes += len(data)
+        for i in range(todo[0], todo[-1] + 1):
+            self.cache[i] = data[(i - todo[0]) * self.block:(i - todo[0] + 1) * self.block]
 
     def readinto(self, buf):
         n = min(len(buf), self.size - self.pos)
@@ -112,12 +134,27 @@ def fetch_one(out_dir, t, ch):
         rf = RangeFile(url)
     except urllib.error.HTTPError as e:
         return ch, stamp, f"없음({e.code})", 0
+    rf.prefetch(0, 1 << 20)                       # 헤더·청크 색인 (h5py 밖에서)
     with h5py.File(io.BufferedReader(rf, 1 << 16), "r") as f:
         a = _attrs(f)
         la, lo = np.meshgrid(np.linspace(*BOX["lat"], 25), np.linspace(*BOX["lon"], 25))
         ln, cl = latlon_to_linecol(la, lo, a)
         l0, l1 = int(np.floor(ln.min())) - 2, int(np.ceil(ln.max())) + 2
         c0, c1 = int(np.floor(cl.min())) - 2, int(np.ceil(cl.max())) + 2
+        d = f["image_pixel_values"]
+        need = []
+        try:                                       # 필요한 압축 청크의 바이트 위치
+            cy, cx = d.chunks
+            for k in range(d.id.get_num_chunks()):
+                ci = d.id.get_chunk_info(k)
+                y, x = ci.chunk_offset
+                if y < l1 and y + cy > l0 and x < c1 and x + cx > c0:
+                    need.append((ci.byte_offset, ci.byte_offset + ci.size))
+        except Exception:
+            need = []
+    if need:                                       # h5py 잠금 밖에서 한 번에 받기 → 스레드 병렬 효과
+        rf.prefetch(min(n[0] for n in need), max(n[1] for n in need))
+    with h5py.File(io.BufferedReader(rf, 1 << 16), "r") as f:
         img = f["image_pixel_values"][l0:l1, c0:c1]
     dst.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(dst, counts=img, line0=l0, col0=c0, attrs=json.dumps(a))

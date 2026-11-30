@@ -37,8 +37,6 @@ def log(*a):
 
 def main():
     sel = json.loads((OUT / "gk2a_fire_selection.json").read_text(encoding="utf-8"))
-    m1 = json.loads((OUT / "real_layer1_metrics.json").read_text(encoding="utf-8"))
-    tau = m1["tau"]
     g = R.Grid()
     stat = R.static_layers(g)
     land = stat[6] > 0
@@ -48,9 +46,13 @@ def main():
         li, ci = g.index(33 + (i + 0.5) * 0.05, 124.5 + (j + 0.5) * 0.05)
         if 0 <= li < g.shape[0] and 0 <= ci < g.shape[1]:
             excl[max(0, li - 2):li + 3, max(0, ci - 2):ci + 3] = True
-    det = FireDetector(cdyn=8, cstat=7, ch=16)
-    det.load_state_dict(torch.load(OUT / "real_layer1_convlstm.pt"))
-    det.eval()
+    dets = {}                                       # v1(2025년 3월 1주일) + v2(사계절 재학습, 있으면)
+    for key, pt, mj in (("convlstm", "real_layer1_convlstm.pt", "real_layer1_metrics.json"),
+                        ("convlstm_v2", "real_layer1_v2_convlstm.pt", "real_layer1_v2_metrics.json")):
+        if (OUT / pt).exists():
+            d_ = FireDetector(cdyn=8, cstat=7, ch=16)
+            d_.load_state_dict(torch.load(OUT / pt))
+            dets[key] = (d_.eval(), json.loads((OUT / mj).read_text(encoding="utf-8"))["tau"])
     st_t = torch.tensor(stat)[None]
     cache = {}
 
@@ -60,7 +62,8 @@ def main():
             cache[t] = None if r is None else (r[0], r[1], r[2], R.cos_sza(t, g.lat, g.lon))
         return cache[t]
 
-    def convlstm(t):
+    def convlstm(t, key="convlstm"):
+        det, tau = dets[key]
         base = t.replace(minute=0)
         hs = [base - timedelta(hours=k) for k in range(5, 0, -1)] + ([t] if t.minute else [base])
         if t.minute == 0:
@@ -79,7 +82,7 @@ def main():
             kcache[t] = None if f is None else K.detect(f[1], f[2], f[3], land, excl)
         return kcache[t]
 
-    rows, bg = [], {"kma_final": [], "kma_single": [], "convlstm": []}
+    rows, bg = [], {"kma_final": [], "kma_single": [], **{k: [] for k in dets}}
     for n, f in enumerate(sel):
         t0 = datetime.fromisoformat(f["t0_utc"])
         la, lo = f["geo"]["lat"], f["geo"]["lon"]
@@ -91,14 +94,13 @@ def main():
         times = sorted(set(hourly) | {tm + timedelta(minutes=m) for m in (10, 20, 30)})
         times = [t for t in times if frame(t) is not None]
         first = {}
-        pre_fa = {"kma_final": False, "kma_single": False, "convlstm": False}
+        pre_fa = {k: False for k in bg}
         prev = None
         for t in times:
             ks = kma(t)
             kf = K.with_persistence(ks, prev)
             prev = ks
-            cl = convlstm(t)
-            res = {"kma_single": ks, "kma_final": kf, "convlstm": cl}
+            res = {"kma_single": ks, "kma_final": kf, **{k: convlstm(t, k) for k in dets}}
             for k, m in res.items():
                 if m is None:
                     continue
@@ -120,7 +122,9 @@ def main():
             log(f"    {n + 1}/{len(sel)}")
 
     methods = [("kma_final", "기상청 방식 재현(연속 확인)"), ("kma_single", "기상청 방식 재현(단일 영상)"),
-               ("convlstm", "FireChain ConvLSTM"), ("viirs", "NASA VIIRS")]
+               ("convlstm", "FireChain ConvLSTM v1"), ("convlstm_v2", "FireChain ConvLSTM v2(사계절)"),
+               ("viirs", "NASA VIIRS")]
+    methods = [m for m in methods if m[0] in dets or not m[0].startswith("convlstm")]
     bins = [("1ha 미만", 0, 1), ("1ha 이상", 1, 1e9), ("전체", 0, 1e9)]
     summary = {}
     for bname, lo_, hi_ in bins:
@@ -134,7 +138,7 @@ def main():
                 summary[bname][k]["pre_fire_alarm_rate"] = round(
                     np.mean([r["pre_fire_alarm"][k] for r in sub]) if sub else 0, 3)
     summary["background_pixels_per_hour"] = {k: round(float(np.mean(v)), 1) if v else None for k, v in bg.items()}
-    out = dict(window_h=WIN_H, radius_km=RAD, tau=tau, summary=summary, fires=rows,
+    out = dict(window_h=WIN_H, radius_km=RAD, tau={k: v[1] for k, v in dets.items()}, summary=summary, fires=rows,
                note="기상청 방식은 ATBD 재현(구름 판정 단순화, 나대지·도심 2차 검사 생략, 연속 확인은 10분/1시간 간격). "
                     "VIIRS는 극궤도 통과 시각에만 관측.")
     (OUT / "detection_compare_2026.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -151,9 +155,12 @@ def main():
     plt.rcParams["axes.unicode_minus"] = False
     fig, ax = plt.subplots(1, 2, figsize=(14, 5))
     x = np.arange(len(bins))
-    cols = ["#888888", "#bbbbbb", "#2a7de1", "#e19a2a"]
+    cols = {"kma_final": "#888888", "kma_single": "#bbbbbb", "convlstm": "#9cc3f0", "convlstm_v2": "#2a7de1",
+            "viirs": "#e19a2a"}
+    bw = 0.8 / len(methods)
     for i, (k, name) in enumerate(methods):
-        ax[0].bar(x + (i - 1.5) * 0.2, [summary[b][k]["rate"] * 100 for b, _, _ in bins], 0.2, label=name, color=cols[i])
+        ax[0].bar(x + (i - (len(methods) - 1) / 2) * bw, [summary[b][k]["rate"] * 100 for b, _, _ in bins], bw,
+                  label=name, color=cols[k])
     ax[0].set_xticks(x, [f"{b}\n(n={summary[b]['n']})" for b, _, _ in bins]); ax[0].set_ylabel("발생 2시간 내 탐지율 (%)")
     ax[0].legend(fontsize=9); ax[0].set_title("2026년 산림청 공식 산불 대비 위성 탐지율")
     lat = [[r["first_min"][k] for r in rows if k in r["first_min"]] for k, _ in methods]

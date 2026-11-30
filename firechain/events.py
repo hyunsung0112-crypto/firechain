@@ -189,7 +189,8 @@ def weather(ev, live=False):
     if live:
         q = urllib.parse.urlencode(dict(latitude=round(ev["lat"], 3), longitude=round(ev["lon"], 3), timezone="UTC",
                                         past_days=2, forecast_days=3,
-                                        hourly="relative_humidity_2m,wind_speed_10m,wind_direction_10m"))
+                                        hourly="relative_humidity_2m,wind_speed_10m,wind_direction_10m,"
+                                               "wind_gusts_10m,precipitation"))
         c.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen("https://api.open-meteo.com/v1/forecast?" + q, timeout=120) as r:
             c.write_text(r.read().decode(), encoding="utf-8")

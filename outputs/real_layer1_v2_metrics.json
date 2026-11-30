@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "tau": 0.74,
+  "n_label_hours": 187,
+  "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "n_train_patches": 2134,
+  "n_val_hours": 37,
+  "pos_pixels": 2700,
+  "val_bg_pixels_per_hour": {
+    "convlstm_v2": 1.51,
+    "kma_final": 1.51,
+    "kma_single": 7.3,
+    "convlstm_v1": 2.81
+  },
+  "val_viirs_pixel_hit_rate": {
+    "convlstm_v2": 0.54,
+    "kma_final": 0.323,
+    "kma_single": 0.41,
+    "convlstm_v1": 0.419
+  },
+  "note": "임계값은 검증 시각 남한 육지 배경 오탐 화소 수를 기상청 방식 재현(연속 확인)에 맞춤. 2023-02 이전 천리안 자료는 공개 저장소에 없음."
+}

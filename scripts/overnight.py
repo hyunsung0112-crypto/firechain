@@ -56,7 +56,9 @@ def results_md():
         L.append(f"\n남한 VIIRS 화재점(상시 열원 제외) 중 산불 기록과 맞지 않는 비율: {o['viirs_unmatched'] / max(o['viirs_points_2026'], 1):.0%}\n")
     if d:
         names = {"kma_final": "기상청 방식 재현(연속 확인)", "kma_single": "기상청 방식 재현(단일 영상)",
-                 "convlstm": "FireChain ConvLSTM", "viirs": "NASA VIIRS"}
+                 "convlstm": "FireChain ConvLSTM v1(3월 1주일)", "convlstm_v2": "FireChain ConvLSTM v2(사계절)",
+                 "viirs": "NASA VIIRS"}
+        names = {k: n for k, n in names.items() if k in d["summary"]["전체"]}
         L.append("## 감지 비교 (2026년 공식 산불, 발생 후 2시간 이내)\n\n| 방법 | 1ha 미만 | 1ha 이상 | 전체 | 지연 중앙값(전체) |\n|---|---|---|---|---|")
         s = d["summary"]
         for k, n in names.items():
@@ -65,6 +67,25 @@ def results_md():
         L.append(f"\n산불 수: 1ha 미만 {s['1ha 미만']['n']}, 1ha 이상 {s['1ha 이상']['n']}. "
                  f"남한 육지 시간당 탐지 화소(오탐 규모): {s['background_pixels_per_hour']}. {d['note']}\n")
         L.append("![감지 비교](outputs/detection_compare_2026.png)\n")
+    l1v2 = load("real_layer1_v2_metrics.json")
+    if l1v2:
+        bgp, hr = l1v2["val_bg_pixels_per_hour"], l1v2["val_viirs_pixel_hit_rate"]
+        L.append("## 감지 모델 v2 (사계절 재학습)\n\n"
+                 f"2023-02~2025-12 라벨 시각 {l1v2['n_label_hours']}개(12개월 모두), 학습 패치 {l1v2['n_train_patches']}개. "
+                 "임계값은 검증 시각에서 남한 육지 배경 오탐 화소 수를 기상청 방식 재현(연속 확인)과 같게 맞춤.\n\n"
+                 "| 방법 | 검증 VIIRS 화재 화소 탐지율 | 배경 오탐 화소/시각 |\n|---|---|---|")
+        for k, n in (("convlstm_v2", "FireChain ConvLSTM v2"), ("convlstm_v1", "FireChain ConvLSTM v1"),
+                     ("kma_final", "기상청 방식 재현(연속 확인)"), ("kma_single", "기상청 방식 재현(단일 영상)")):
+            L.append(f"| {n} | {hr[k]:.1%} | {bgp[k]} |")
+        L.append("")
+    dp = load("dispatch_uiseong.json")
+    if dp:
+        L.append(f"## 대응 계획: 의성 산불 마을 경보 (+24h, OpenStreetMap 마을 {dp['n_villages']}곳)\n\n"
+                 "| 방법 | 재현율 | 정밀도 | 도달 전 경보 | 선행 시간 중앙값 |\n|---|---|---|---|---|")
+        for k, v in dp["village_alert"].items():
+            L.append(f"| {k} | {v['recall']:.0%} | {v['precision']:.0%} | {v['warned_before_arrival']} | {v['median_lead_h']}h |")
+        L.append("\n실시간 프로그램은 '주의' 이상 산불에 위험 마을(점추정 48h), 가장 빠른 119안전센터(OSRM 도로 주행시간), "
+                 "방화선 후보(도로·임도)를 표시. 90% 경계는 정밀도가 낮아 경보에 쓰지 않음.\n")
     if v1 and v2:
         L.append("## 확산 예측 (의성 2025, 신규 연소 F1, +12/24/36/48h)\n")
         L.append(f"- v1(봄 대형 산불): {v1['growth_f1']['firechain']}")
@@ -77,7 +98,9 @@ def results_md():
                      f"v3 {v3['heldout_24h']['v2']['전체']['small_overpredict']}; "
                      f"F1 v2 {v2['heldout_24h']['v2']['전체']['growth_f1']}, v3 {v3['heldout_24h']['v2']['전체']['growth_f1']}\n")
     L.append("## 한계\n\n- 기상청 산불탐지는 원 산출물이 아니라 ATBD를 재현한 것(구름 판정 단순화, 나대지·도심 2차 검사 생략, 연속 확인 간격 10분/1시간).\n"
-             "- 감지 모델 학습 자료는 2025년 3월 1주일분.\n- 확산 v3의 ASOS 입력은 과거 실측을 완벽한 예보로 가정.\n"
+             "- 천리안 공개 저장소(NOAA)는 2023-02부터라 감지 v2 학습은 2023-02~2025-12.\n"
+             "- 2026년 감지 비교는 66건이라 1건 차이가 약 1.5%p.\n"
+             "- 대응 계획의 주행시간은 교통 미반영, 마을 위치는 OpenStreetMap.\n- 확산 v3의 ASOS 입력은 과거 실측을 완벽한 예보로 가정.\n"
              "- 위험 등급 기준(5·30·100km²)은 임의 설정.\n")
     (ROOT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
     return "\n".join(L)

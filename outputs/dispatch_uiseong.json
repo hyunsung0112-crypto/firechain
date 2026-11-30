@@ -1,0 +1,256 @@
+{
+ "event": "20250322_36.43N128.90E",
+ "n_villages": 640,
+ "n_forecasts": 32,
+ "horizon_h": 24,
+ "village_alert": {
+  "v3_점추정": {
+   "tp": 255,
+   "fp": 189,
+   "fn": 1302,
+   "recall": 0.164,
+   "precision": 0.574,
+   "warned_before_arrival": "96/192",
+   "median_lead_h": 36.0
+  },
+  "v3_90%경계": {
+   "tp": 1549,
+   "fp": 14102,
+   "fn": 8,
+   "recall": 0.995,
+   "precision": 0.099,
+   "warned_before_arrival": "192/192",
+   "median_lead_h": 84.2
+  },
+  "단순팽창": {
+   "tp": 270,
+   "fp": 342,
+   "fn": 1287,
+   "recall": 0.173,
+   "precision": 0.441,
+   "warned_before_arrival": "72/192",
+   "median_lead_h": 10.9
+  }
+ },
+ "example_time_utc": "2025-03-24T18:08:00",
+ "example_plan": {
+  "center": {
+   "lat": 36.39297,
+   "lon": 128.67748999999998
+  },
+  "villages": [
+   {
+    "name": "신감리",
+    "kind": "village",
+    "lat": 36.3261,
+    "lon": 128.7755,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "의흥119안전센터",
+    "drive_min": 27,
+    "margin_min": 693
+   },
+   {
+    "name": "실업리",
+    "kind": "village",
+    "lat": 36.3302,
+    "lon": 128.7994,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "의흥119안전센터",
+    "drive_min": 36,
+    "margin_min": 684
+   },
+   {
+    "name": "전흥리",
+    "kind": "village",
+    "lat": 36.3511,
+    "lon": 128.8605,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "의흥119안전센터",
+    "drive_min": 46,
+    "margin_min": 674
+   },
+   {
+    "name": "신계리",
+    "kind": "village",
+    "lat": 36.4321,
+    "lon": 128.8187,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "용상119안전센터",
+    "drive_min": 31,
+    "margin_min": 689
+   },
+   {
+    "name": "만음리",
+    "kind": "village",
+    "lat": 36.4342,
+    "lon": 128.8885,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "옥동 119 안전센터",
+    "drive_min": 39,
+    "margin_min": 681
+   },
+   {
+    "name": "용연리",
+    "kind": "village",
+    "lat": 36.3294,
+    "lon": 128.6732,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "의흥119안전센터",
+    "drive_min": 31,
+    "margin_min": 689
+   },
+   {
+    "name": "원당리",
+    "kind": "village",
+    "lat": 36.3452,
+    "lon": 128.673,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "의흥119안전센터",
+    "drive_min": 28,
+    "margin_min": 692
+   },
+   {
+    "name": "장림리",
+    "kind": "village",
+    "lat": 36.411,
+    "lon": 128.6305,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "옥동 119 안전센터",
+    "drive_min": 27,
+    "margin_min": 693
+   },
+   {
+    "name": "신평면",
+    "kind": "town",
+    "lat": 36.4692,
+    "lon": 128.5191,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "풍산119안전센터",
+    "drive_min": 28,
+    "margin_min": 692
+   },
+   {
+    "name": "덕봉리",
+    "kind": "village",
+    "lat": 36.4716,
+    "lon": 128.5428,
+    "arrive_h": 12.0,
+    "burning": false,
+    "station": "풍산119안전센터",
+    "drive_min": 27,
+    "margin_min": 693
+   }
+  ],
+  "burning_villages": [
+   "입암리",
+   "백자리",
+   "구성리",
+   "정자리",
+   "옥산면",
+   "구암리",
+   "점곡면",
+   "윤암리",
+   "감계리",
+   "황룡리",
+   "오대리",
+   "분토리",
+   "괴산리",
+   "도옥리",
+   "안평면",
+   "석탑리",
+   "철파리",
+   "방하리",
+   "하령리",
+   "삼춘리",
+   "기도리",
+   "자락리",
+   "산제리",
+   "중하리",
+   "검곡리",
+   "용봉리",
+   "단촌면",
+   "명고리",
+   "병방리",
+   "업리"
+  ],
+  "n_burning": 38,
+  "n_possible_90": 497,
+  "stations": [
+   {
+    "name": "옥동 119 안전센터",
+    "lat": 36.5587239,
+    "lon": 128.6942656,
+    "to_fire_min": 24
+   },
+   {
+    "name": "안동소방서",
+    "lat": 36.561035,
+    "lon": 128.7373634,
+    "to_fire_min": 27
+   },
+   {
+    "name": "용상119안전센터",
+    "lat": 36.5507747,
+    "lon": 128.7617986,
+    "to_fire_min": 30
+   },
+   {
+    "name": "풍산119안전센터",
+    "lat": 36.5804039,
+    "lon": 128.581924,
+    "to_fire_min": 33
+   },
+   {
+    "name": "서후119지역대",
+    "lat": 36.6160531,
+    "lon": 128.6623562,
+    "to_fire_min": 34
+   }
+  ],
+  "firelines": [
+   {
+    "lat": 36.3525,
+    "lon": 128.8623,
+    "arrive_pt_h": 24.0,
+    "arrive_cons_h": 12.0
+   },
+   {
+    "lat": 36.3435,
+    "lon": 128.6719,
+    "arrive_pt_h": 24.0,
+    "arrive_cons_h": 12.0
+   },
+   {
+    "lat": 36.3435,
+    "lon": 128.7503,
+    "arrive_pt_h": 36.0,
+    "arrive_cons_h": 12.0
+   },
+   {
+    "lat": 36.42,
+    "lon": 128.7727,
+    "arrive_pt_h": 36.0,
+    "arrive_cons_h": 12.0
+   },
+   {
+    "lat": 36.4245,
+    "lon": 128.6103,
+    "arrive_pt_h": null,
+    "arrive_cons_h": 12.0
+   }
+  ],
+  "drive_source": "도로",
+  "n_places": 704,
+  "n_station_db": 37
+ },
+ "note": "마을 위치 OpenStreetMap, 실제 연소 = VIIRS 화재점 발자국(500m). 주행시간 OSRM(교통 미반영)."
+}

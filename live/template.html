@@ -96,6 +96,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px max(1
     <section class="pn"><h2>전국 현황 <span class="mono" id="ovc"></span></h2><div class="ov"><canvas id="ov" aria-label="한반도 화재점 개요"></canvas></div>
       <div class="legend" style="font-size:12px;color:var(--mut);margin-top:6px"><span><i style="background:var(--fire)"></i>화재점</span><span><i style="background:#5a636c"></i>상시 열원</span><span><i style="background:var(--sat)"></i>조기감지 후보</span></div></section>
     <section class="pn"><h2>선택 산불 기상·예측</h2><dl class="kv mono" id="info"></dl><table class="tbl" id="areas" style="margin-top:10px"></table></section>
+    <section class="pn" id="ppn" hidden><h2>대응 계획 <span>OSM · OSRM 도로</span></h2><div class="scroll" style="max-height:230px"><table class="tbl" id="plan"></table></div><div id="plansum" style="font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5"></div></section>
     <section class="pn" id="wpn" hidden><h2>기상청 건조·강풍 특보 <span class="mono" id="wtime"></span></h2><div id="wtxt" style="font-size:12.5px;color:var(--mut);max-height:140px;overflow:auto"></div></section>
     <section class="pn"><h2>천리안 조기감지 후보 <span>FIRMS 미탐지</span></h2><div class="scroll" style="max-height:180px"><table class="tbl" id="cand"></table></div></section>
     <section class="pn"><h2>이벤트 로그</h2><ul class="log" id="log"></ul></section>
@@ -155,6 +156,11 @@ function drawMap(){
   g.imageSmoothingEnabled=false;g.drawImage(off,ox,oy,mw,mh);g.strokeStyle='#2a3138';g.strokeRect(ox+.5,oy+.5,mw-1,mh-1);
   const X=lo=>ox+(lo-e.lon0)/(e.lon1-e.lon0)*(mw-s)+s/2,Y=la=>oy+(e.lat0-la)/(e.lat0-e.lat1)*(mh-s)+s/2;
   if(st.pts){g.fillStyle='#ffffff';for(const[la,lo]of e.pts)g.fillRect(X(lo)-1,Y(la)-1,2,2)}
+  if(e.plan){g.font='11px "IBM Plex Sans KR"';g.textAlign='left';
+    for(const f of e.plan.firelines){const x=X(f.lon),y=Y(f.lat);g.fillStyle='#33c3e0';g.beginPath();g.moveTo(x,y-6);g.lineTo(x+6,y);g.lineTo(x,y+6);g.lineTo(x-6,y);g.fill()}
+    for(const v of e.plan.villages){const x=X(v.lon),y=Y(v.lat);g.fillStyle=v.arrive_from_h==0?'#ff5a36':'#ffc04a';g.fillRect(x-4,y-4,8,8);g.strokeStyle='#0b0e11';g.lineWidth=1;g.strokeRect(x-4,y-4,8,8);
+      g.fillStyle='rgba(11,14,17,.75)';const t=`${v.name} ~${v.arrive_h}h`;g.fillRect(x+6,y-8,g.measureText(t).width+6,15);g.fillStyle='#e8edf1';g.fillText(t,x+9,y+3)}
+    for(const t of e.plan.stations){if(t.lat<e.lat1||t.lat>e.lat0||t.lon<e.lon0||t.lon>e.lon1)continue;const x=X(t.lon),y=Y(t.lat);g.fillStyle='#e8edf1';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillStyle='#ff5a36';g.fillRect(x-1,y-3,2,6);g.fillRect(x-3,y-1,6,2)}}
   g.font='11px "IBM Plex Mono",monospace';g.fillStyle='#8d98a3';g.strokeStyle='rgba(232,237,241,.12)';g.lineWidth=1;
   const step=(e.lon1-e.lon0)>0.6?0.2:0.1;
   for(let lo=Math.ceil(e.lon0/step)*step;lo<=e.lon1;lo+=step){const x=X(lo);g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+mh);g.stroke();g.textAlign='center';g.fillText(lo.toFixed(1)+'E',x,oy+mh+14)}
@@ -192,6 +198,12 @@ function info(){
   $('evtitle').textContent=`F-${String(st.e+1).padStart(2,'0')} · ${e.lat.toFixed(2)}N ${e.lon.toFixed(2)}E`;
   $('evmeta').textContent=`최초 탐지 ${kst(e.first)} · 최근 관측 ${kst(e.last)} (${ago(e.last)}) · 화재점 ${e.n}`;
   $('info').innerHTML=[['풍속',`${Math.hypot(...e.wind).toFixed(1)} m/s`],['풍향(불어가는 쪽)',`${Math.round((Math.atan2(e.wind[1],-e.wind[0])*180/Math.PI+360)%360)}°`],['상대습도',`${Math.round(e.rh*100)} %`],['현재 연소 면적',`${e.area.toFixed(1)} km²`],['행정구역',e.place||'—'],['기상특보',(e.warnings&&e.warnings.length)?e.warnings.join(', '):'없음'],['낙뢰 24h·10km',e.lightning24!=null?`${e.lightning24}회`:'—'],['산불위험지수',e.risk?`최고 ${e.risk.max} · 평균 ${e.risk.mean} (${e.risk.grade})`:'—']].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const P=e.plan;$('ppn').hidden=!P;
+  if(P){$('plan').innerHTML=P.villages.length?`<thead><tr><th>위험 마을</th><th class="r">예상 도달</th><th>가장 빠른 출동</th><th class="r">여유</th></tr></thead><tbody>${P.villages.map(v=>`<tr><td>${esc(v.name)}</td><td class="r mono">${v.arrive_from_h}~${v.arrive_h}h</td><td>${esc(v.station||'—')} <span class="mono" style="color:var(--mut)">${v.drive_min!=null?v.drive_min+'분':''}</span></td><td class="r mono" style="color:${v.margin_min!=null&&v.margin_min<60?'var(--fire)':'inherit'}">${v.margin_min==null?'—':v.margin_min<0?'즉시':Math.floor(v.margin_min/60)+'h'+String(v.margin_min%60).padStart(2,'0')}</td></tr>`).join('')}</tbody>`:`<tbody><tr><td style="color:var(--mut)">48시간 안에 닿을 것으로 예측된 마을 없음</td></tr></tbody>`;
+    $('plansum').innerHTML=[P.n_burning?`이미 화선 안 마을 ${P.n_burning}곳: ${esc(P.burning_villages.slice(0,8).join(', '))}${P.n_burning>8?' 외':''}`:'',
+      P.stations.length?`출동 거리순 소방서: ${P.stations.slice(0,4).map(t=>esc(t.name)+' '+t.to_fire_min+'분').join(' · ')}`:'',
+      P.firelines.length?`방화선 후보(도로·임도, 불→마을 사이) ${P.firelines.length}곳 — 지도 ◆`:'',
+      `여유 = 도달 구간 시작 − 주행시간 (최악 기준) · 주행시간 ${P.drive_source==='도로'?'실제 도로망':'직선거리 추정'} · 교통 미반영`].filter(Boolean).map(x=>`<div>${x}</div>`).join('')}
   $('areas').innerHTML=`<thead><tr><th>예측</th><th class="r">연소 면적</th><th class="r">불확실성 ${LV[st.lv]*100}%</th></tr></thead><tbody>${D.horizons.map((hh,i)=>{const[a,o]=predArea(e,i,st.lv);return`<tr${i==st.h?' style="background:#1f262d"':''}><td class="mono">+${hh}h</td><td class="r mono">${a.toFixed(1)}</td><td class="r mono">${o.toFixed(1)}</td></tr>`}).join('')}</tbody>`;
 }
 function cands(){

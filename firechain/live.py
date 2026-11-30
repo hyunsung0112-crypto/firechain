@@ -17,6 +17,7 @@ from . import events as E
 from . import notify as N
 from . import real as R
 from .detect import FireDetector
+from .notify import in_south_korea as in_kr
 from .spread import SpreadNet
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,7 +109,8 @@ def gk2a_candidates(now, nrt_pts, persist, tau, replay=False):
     stat = R.static_layers(g)
     fr = [R.features(t, g)[0] for t in hours]
     det = FireDetector(cdyn=8, cstat=7, ch=16)
-    det.load_state_dict(torch.load(ROOT / "outputs" / "real_layer1_convlstm.pt"))
+    v2 = ROOT / "outputs" / "real_layer1_v2_convlstm.pt"            # 사계절 재학습 모델 우선
+    det.load_state_dict(torch.load(v2 if v2.exists() else ROOT / "outputs" / "real_layer1_convlstm.pt"))
     det.eval()
     with torch.no_grad():
         p = torch.sigmoid(det(torch.tensor(np.stack(fr))[None], torch.tensor(stat)[None]))[0].numpy()
@@ -139,19 +141,49 @@ def season_of(t):
 
 
 def load_spread_model():
-    """v1(봄 대형 산불 학습) + v2(사계절·작은 불, 있으면). 반환: (v1, m1, v2 or None, m2 or None)."""
+    """v1(봄 대형 산불) + v2(사계절·작은 불) + v3(v2 + 돌풍·최소습도·강수), 있는 것만.
+    반환: (v1, m1, v2 or None, m2 or None, v3 or None, m3 or None)."""
     o = ROOT / "outputs"
+    rd = lambda n: json.loads((o / n).read_text(encoding="utf-8"))
     v1 = SpreadNet(cstat=8)
     v1.load_state_dict(torch.load(o / "real_layer2_spreadnet.pt"))
-    m1 = json.loads((o / "real_layer2_metrics.json").read_text(encoding="utf-8"))
-    if (o / "real_layer2_v2_spreadnet.pt").exists():
-        v2 = SpreadNet(cstat=10)
-        v2.load_state_dict(torch.load(o / "real_layer2_v2_spreadnet.pt"))
-        return v1.eval(), m1, v2.eval(), json.loads((o / "real_layer2_v2_metrics.json").read_text(encoding="utf-8"))
-    return v1.eval(), m1, None, None
+    out = [v1.eval(), rd("real_layer2_metrics.json"), None, None, None, None]
+    for i, (pt, mj, cs) in enumerate((("real_layer2_v2_spreadnet.pt", "real_layer2_v2_metrics.json", 10),
+                                      ("real_layer2_v3_spreadnet.pt", "real_layer2_v3_metrics.json", 13))):
+        if (o / pt).exists():
+            m = SpreadNet(cstat=cs)
+            m.load_state_dict(torch.load(o / pt))
+            out[2 + 2 * i], out[3 + 2 * i] = m.eval(), rd(mj)
+    return tuple(out)
 
 
-SMALL_KM2 = 5.0   # 관측 면적이 이보다 작으면 v2(작은 불 과장 39%→4%), 크면 v1·v2 중 더 넓게 번지는 쪽(대형 산불 과소예측 방지)
+_mods = {}
+SMALL_KM2 = 5.0   # v3가 없을 때: 작은 불 v2, 큰 불 max(v1, v2)
+
+
+def gust_rh_rain(ev, t, live):
+    """v3 추가 입력: t부터 24시간을 덮는 한국 날짜들의 최대 돌풍(m/s)·최소 습도(%)·강수 합(mm).
+    실시간 = Open-Meteo 예보, 과거 재현 = 기상청 ASOS 실측(학습과 같은 자료). 못 구하면 None."""
+    if not live:
+        try:
+            if "v3" not in _mods:
+                _mods["v3"] = _script("real_layer2_v3")
+            return _mods["v3"].asos_features(ev, t)
+        except Exception:
+            return None
+    c = E.CACHE / f"ev_weather_{ev['id']}_live.json"
+    d = json.loads(c.read_text(encoding="utf-8"))["hourly"]
+    if "wind_gusts_10m" not in d:
+        return None
+    k0 = t + timedelta(hours=9)
+    days = {(k0 + timedelta(hours=h)).date() for h in (0, 12, 24)}
+    sel = [i for i, x in enumerate(d["time"]) if (datetime.fromisoformat(x) + timedelta(hours=9)).date() in days]
+    g = [d["wind_gusts_10m"][i] for i in sel if d["wind_gusts_10m"][i] is not None]
+    rh = [d["relative_humidity_2m"][i] for i in sel if d["relative_humidity_2m"][i] is not None]
+    rn = [d["precipitation"][i] for i in sel if d["precipitation"][i] is not None]
+    if not g or not rh:
+        return None
+    return max(g) / 3.6, min(rh), sum(rn)
 
 
 def live_sample(es, t, season_ch=False):
@@ -191,8 +223,10 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
     """replay: 과거 시각(UTC)을 '지금'으로 보고 보관 자료로 실시간 모드를 재현 (시험·발표용)."""
     now = replay.replace(tzinfo=timezone.utc) if replay else datetime.now(timezone.utc)
     m1 = json.loads((ROOT / "outputs" / "real_layer1_metrics.json").read_text(encoding="utf-8"))
-    v1m, m2, v2m, m2b = load_spread_model()
-    ver = 2 if v2m is not None else 1
+    v1m, m2, v2m, m2b, v3m, m3 = load_spread_model()
+    ver = 3 if v3m is not None else 2 if v2m is not None else 1
+    if ver == 3:                                   # 화면 등각 경계도 v3 보정값 사용
+        m2 = dict(m2, conformal_thresholds=m3["conformal_thresholds"])
     season = SEASONS[season_of(now)]
     thr = m2["conformal_thresholds"]
     persist = persistent()
@@ -212,7 +246,9 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
     if with_gk2a:
         log("[2] 천리안 2A호 최근 6시간 → ConvLSTM 조기 감지")
         try:
-            cand, gk_t = gk2a_candidates(now, pts, persist, m1["tau"], replay=bool(replay))
+            v2m_ = ROOT / "outputs" / "real_layer1_v2_metrics.json"
+            tau1 = json.loads(v2m_.read_text(encoding="utf-8"))["tau"] if (ROOT / "outputs" / "real_layer1_v2_convlstm.pt").exists() else m1["tau"]
+            cand, gk_t = gk2a_candidates(now, pts, persist, tau1, replay=bool(replay))
             log(f"    FIRMS 미탐지 새 화재 후보 {len(cand)}개")
         except Exception as e:                       # 네트워크 등 실패해도 예측은 계속
             log(f"    조기 감지 실패: {e}")
@@ -238,7 +274,8 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
         except Exception as ex:
             log(f"    기상특보 조회 실패: {ex}")
     log("[3] 확산 예측 (기상 예보 사용)")
-    log("    확산 모델 " + ("작은 불 v2 / 큰 불 max(v1, v2)" if ver == 2 else "v1"))
+    log("    확산 모델 " + {3: "v3 (예보 돌풍·습도·강수 입력, 못 받으면 v2/v1 방식)",
+                        2: "작은 불 v2 / 큰 불 max(v1, v2)", 1: "v1"}[ver])
     out_ev = []
     for ev in evs[:12]:
         g = E.EvGrid(ev["bbox"])
@@ -254,7 +291,13 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
         with torch.no_grad():
             run_m = lambda m, st: torch.sigmoid(m(torch.tensor(hist)[None], torch.tensor(st)[None]))[0].numpy()
             p1 = run_m(v1m, stat[:8])
-            if v2m is None:
+            x3 = gust_rh_rain(ev, t, live=not replay) if v3m is not None else None
+            if x3 is not None:
+                H_, W_ = stat.shape[1:]
+                extra = np.stack([np.full((H_, W_), x3[0] / 20), np.full((H_, W_), x3[1] / 100),
+                                  np.full((H_, W_), np.log1p(x3[2]) / 3)]).astype(np.float32)
+                p, used = run_m(v3m, np.concatenate([stat, extra])), "v3"
+            elif v2m is None:
                 p, used = p1, "v1"
             else:
                 p2 = run_m(v2m, stat)
@@ -270,7 +313,14 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
                 pass
         ltg = kma.strikes_near(strikes, ev["lat"], ev["lon"], now_kst) if strikes else 0
         lvl = min(3, N.level(a24) + (1 if any(w.endswith("경보") for w in wl) else 0))   # 건조·강풍 '경보' 지역이면 한 단계 상향
-        out_ev.append(dict(id=ev["id"], a24=round(a24, 2), level=lvl, warnings=wl, place=place, risk=rk, model=used, lightning24=ltg, lat=round(ev["lat"], 3), lon=round(ev["lon"], 3), n=ev["n"],
+        plan = None
+        if lvl >= 1 and in_kr(ev["lat"], ev["lon"]):          # 주의 이상: 위험 마을·출동·방화선 (실패해도 계속)
+            try:
+                from . import dispatch_real
+                plan = dispatch_real.plan(ev["id"], g, p, hist[-1] > 0.5, thr["0.9"], m2["horizons_h"], max_villages=8)
+            except Exception as ex:
+                log(f"    {ev['id']}: 대응 계획 실패 ({ex})")
+        out_ev.append(dict(id=ev["id"], a24=round(a24, 2), level=lvl, warnings=wl, place=place, risk=rk, model=used, lightning24=ltg, plan=plan, lat=round(ev["lat"], 3), lon=round(ev["lon"], 3), n=ev["n"],
                            first=ev["t0"].strftime("%Y-%m-%dT%H:%M"), last=t.strftime("%Y-%m-%dT%H:%M"),
                            H=g.H, W=g.W, lat0=float(g.lat[0]), lat1=float(g.lat[-1]),
                            lon0=float(g.lon[0]), lon1=float(g.lon[-1]),
@@ -280,7 +330,8 @@ def run(with_gk2a=True, days=3, replay=None, notify_replay=False):
                            area=round(float((hist[-1] > 0.5).sum()) * 0.25, 2),
                            wind=[round(float(x), 2) for x in wind], rh=round(rh, 2),
                            pts=[[round(q[1], 4), round(q[2], 4), q[0].strftime("%Y-%m-%dT%H:%M")] for q in ev["pts"]]))
-        log(f"    {ev['id']}: 화재점 {ev['n']}개, 관측 면적 {out_ev[-1]['area']}km²")
+        log(f"    {ev['id']}: 화재점 {ev['n']}개, 관측 면적 {out_ev[-1]['area']}km², 모델 {used}"
+            + (f" (돌풍 {x3[0]:.1f}m/s·최소습도 {x3[1]:.0f}%·강수 {x3[2]:.1f}mm)" if x3 else ""))
 
     data = dict(now=now.strftime("%Y-%m-%dT%H:%M"), replay=bool(replay), gk2a_time=gk_t.strftime("%Y-%m-%dT%H:%M") if gk_t else None,
                 horizons=m2["horizons_h"], thr=thr, kma_warn=warn, model_version=ver, season=season, events=out_ev, candidates=cand,

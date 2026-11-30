@@ -84,7 +84,22 @@ def event_block(ev):
         f"최근 위성 관측 {kst(ev['last'])} KST · 바람 {(wy ** 2 + wx ** 2) ** 0.5:.1f}m/s · 습도 {round(ev['rh'] * 100)}%",
     ] + ([f"⚠ 기상특보 발효 중: {', '.join(ev['warnings'])}"] if ev.get("warnings") else [])
       + ([f"산불위험지수(산림청) 최고 {ev['risk']['max']} · {ev['risk']['grade']}"] if ev.get("risk") else [])
-      + ([f"⚡ 최근 24시간 반경 10km 지면 낙뢰 {ev['lightning24']}회"] if ev.get("lightning24") else []))
+      + ([f"⚡ 최근 24시간 반경 10km 지면 낙뢰 {ev['lightning24']}회"] if ev.get("lightning24") else [])
+      + plan_lines(ev.get("plan")))
+
+
+def plan_lines(P):
+    if not P:
+        return []
+    out = []
+    if P.get("n_burning"):
+        out.append(f"🏠 이미 화선 안 마을 {P['n_burning']}곳: {', '.join(P['burning_villages'][:5])}")
+    if P.get("villages"):
+        out.append("🏠 48시간 안 위험 마을: " + ", ".join(
+            f"{v['name']}({v['arrive_from_h']}~{v['arrive_h']:.0f}h)" for v in P["villages"][:5]))
+    if P.get("stations"):
+        out.append("🚒 가까운 출동: " + ", ".join(f"{s['name']} {s['to_fire_min']}분" for s in P["stations"][:3]))
+    return out
 
 
 def process(events, replay=False, force=False, max_list=5):
