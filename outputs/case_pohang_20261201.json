@@ -1,0 +1,200 @@
+{
+ "fire": "2026-12-01 경주 강동면 다산리→포항 연일읍 달전리",
+ "ignition_kst": "12:55",
+ "area_ha": 5.88,
+ "radius_km": 5.0,
+ "tau": 0.74,
+ "first_detect_min": {
+  "kma_single": 25,
+  "kma_final": null,
+  "convlstm_v2": null,
+  "viirs": 53
+ },
+ "pre_fire_alarm": {
+  "kma_single": false,
+  "kma_final": false,
+  "convlstm_v2": false
+ },
+ "frames": [
+  {
+   "t_kst": "12-01 07:00",
+   "after_min": -355,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": null,
+   "convlstm_p": null,
+   "bt38_max": 283.9,
+   "bt38_anom": 0.4
+  },
+  {
+   "t_kst": "12-01 08:00",
+   "after_min": -295,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": null,
+   "convlstm_p": null,
+   "bt38_max": 285.6,
+   "bt38_anom": 0.3
+  },
+  {
+   "t_kst": "12-01 09:00",
+   "after_min": -235,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": null,
+   "convlstm_p": null,
+   "bt38_max": 289.7,
+   "bt38_anom": 0.4
+  },
+  {
+   "t_kst": "12-01 10:00",
+   "after_min": -175,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": null,
+   "convlstm_p": null,
+   "bt38_max": 294.1,
+   "bt38_anom": 0.4
+  },
+  {
+   "t_kst": "12-01 11:00",
+   "after_min": -115,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": null,
+   "convlstm_p": null,
+   "bt38_max": 297.8,
+   "bt38_anom": 0.3
+  },
+  {
+   "t_kst": "12-01 12:00",
+   "after_min": -55,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.08,
+   "bt38_max": 300.8,
+   "bt38_anom": 0.8
+  },
+  {
+   "t_kst": "12-01 12:10",
+   "after_min": -45,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.089,
+   "bt38_max": 300.6,
+   "bt38_anom": 0.4
+  },
+  {
+   "t_kst": "12-01 12:20",
+   "after_min": -35,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.088,
+   "bt38_max": 300.8,
+   "bt38_anom": 0.4
+  },
+  {
+   "t_kst": "12-01 12:30",
+   "after_min": -25,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.087,
+   "bt38_max": 301.1,
+   "bt38_anom": 0.7
+  },
+  {
+   "t_kst": "12-01 12:40",
+   "after_min": -15,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.082,
+   "bt38_max": 300.9,
+   "bt38_anom": 0.6
+  },
+  {
+   "t_kst": "12-01 12:50",
+   "after_min": -5,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.087,
+   "bt38_max": 300.8,
+   "bt38_anom": 0.7
+  },
+  {
+   "t_kst": "12-01 13:00",
+   "after_min": 5,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.066,
+   "bt38_max": 300.7,
+   "bt38_anom": 0.5
+  },
+  {
+   "t_kst": "12-01 13:10",
+   "after_min": 15,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.077,
+   "bt38_max": 310.9,
+   "bt38_anom": 11.0
+  },
+  {
+   "t_kst": "12-01 13:20",
+   "after_min": 25,
+   "kma_single": true,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.3,
+   "bt38_max": 313.5,
+   "bt38_anom": 13.6
+  },
+  {
+   "t_kst": "12-01 13:30",
+   "after_min": 35,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.052,
+   "bt38_max": 305.6,
+   "bt38_anom": 6.2
+  },
+  {
+   "t_kst": "12-01 13:40",
+   "after_min": 45,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.05,
+   "bt38_max": 301.8,
+   "bt38_anom": 2.7
+  },
+  {
+   "t_kst": "12-01 13:50",
+   "after_min": 55,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.047,
+   "bt38_max": 299.6,
+   "bt38_anom": 0.8
+  },
+  {
+   "t_kst": "12-01 14:00",
+   "after_min": 65,
+   "kma_single": false,
+   "kma_final": false,
+   "convlstm_v2": false,
+   "convlstm_p": 0.032,
+   "bt38_max": 299.3,
+   "bt38_anom": 1.1
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "date": "2026-12-01T14:14",
+  "new_hours": 6,
+  "total_auto": 6,
+  "n_val": 38,
+  "champion": {
+   "hit": 0.5387,
+   "tau": 0.74,
+   "base_hit": 0.5404
+  },
+  "challenger": {
+   "hit": 0.5356,
+   "tau": 0.71,
+   "base_hit": 0.5373
+  },
+  "kma_final_hit": 0.322,
+  "promoted": false
+ }
+]

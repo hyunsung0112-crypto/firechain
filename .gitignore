@@ -14,3 +14,6 @@ live/FireChain_live.html
 outputs/*_log.txt
 outputs/v3tmp/
 outputs/gk2a_fire_selection_full.json
+outputs/selflearn/models/
+outputs/selflearn/log.txt
+outputs/selflearn_err.txt
